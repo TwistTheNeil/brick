@@ -2,7 +2,7 @@ package utils
 
 import (
 	"encoding/json"
-	"errors"
+	"fmt"
 	"io/ioutil"
 	"net/http"
 )
@@ -14,8 +14,10 @@ func HTTPGet(url string, response interface{}) error {
 		return err
 	}
 
-	if resp.StatusCode%200 > 99 {
-		return errors.New("Non 200 code returned")
+	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("unexpected HTTP status: %s", resp.Status)
 	}
 
 	bodyBytes, err := ioutil.ReadAll(resp.Body)
